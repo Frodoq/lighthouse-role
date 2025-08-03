@@ -1,0 +1,43 @@
+---
+- name: Install dependencies
+  apt:
+    name:
+      - git
+      - nginx
+    state: present
+
+- name: Clone Lighthouse repository
+  git:
+    repo: "https://github.com/VKCOM/lighthouse.git"
+    dest: /opt/lighthouse
+    version: master
+
+- name: Install Node.js
+  apt:
+    name: nodejs
+    state: present
+
+- name: Install NPM dependencies
+  npm:
+    path: /opt/lighthouse
+
+- name: Build Lighthouse
+  command: npm run build
+  args:
+    chdir: /opt/lighthouse
+
+- name: Setup Nginx config
+  template:
+    src: lighthouse.conf.j2
+    dest: /etc/nginx/sites-available/lighthouse.conf
+
+- name: Enable site
+  file:
+    src: /etc/nginx/sites-available/lighthouse.conf
+    dest: /etc/nginx/sites-enabled/lighthouse.conf
+    state: link
+
+- name: Restart Nginx
+  service:
+    name: nginx
+    state: restarted
